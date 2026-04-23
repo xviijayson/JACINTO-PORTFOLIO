@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Panel v2 — Jayson Jacinto Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1410;--surface:#161b18;--surface2:#1e2620;--border:#2a332c;
+  --accent:#2d9e6b;--accent2:#1a5c3a;--accent-glow:rgba(45,158,107,.15);
+  --ink:#f0f4f0;--muted:#8a9e8d;--gold:#c9a227;
+  --danger:#e05555;--success:#27ae60;--warn:#e09827;--info:#3b82f6;
+  --sh:0 4px 24px rgba(0,0,0,.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:248px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;overflow-y:auto}
+.sb-logo{padding:1.4rem 1.2rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.sb-logo-text{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--ink)}
+.sb-logo-text span{color:var(--accent)}
+.sb-logo-sub{font-size:.68rem;color:var(--muted);margin-top:.15rem}
+.sb-nav{flex:1;padding:.8rem 0}
+.sb-section{font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:.5rem 1.2rem;margin-top:.6rem}
+.sb-item{display:flex;align-items:center;gap:.65rem;padding:.6rem 1.2rem;font-size:.83rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all .18s;border-left:2px solid transparent;text-decoration:none;user-select:none}
+.sb-item:hover{color:var(--ink);background:var(--surface2)}
+.sb-item.active{color:var(--accent);background:var(--accent-glow);border-left-color:var(--accent)}
+.sb-item-icon{font-size:.95rem;flex-shrink:0;width:1.1rem;text-align:center}
+.sb-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:.6rem;font-weight:800;padding:.1rem .45rem;border-radius:100px}
+.sb-badge.new{background:var(--gold);color:#1a1000}
+.sb-footer{padding:1rem 1.2rem;border-top:1px solid var(--border);flex-shrink:0}
+.sb-back{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.8rem;font-weight:500;text-decoration:none;transition:color .2s}
+.sb-back:hover{color:var(--accent)}
+
+/* MAIN */
+.main{margin-left:248px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{padding:.85rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);position:sticky;top:0;z-index:40;gap:1rem}
+.topbar-left{display:flex;align-items:center;gap:1rem}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem}
+.sync-badge{display:inline-flex;align-items:center;gap:.35rem;background:rgba(45,158,107,.1);border:1px solid rgba(45,158,107,.2);color:var(--accent);font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:100px}
+.sync-badge::before{content:'';width:5px;height:5px;background:var(--accent);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.topbar-actions{display:flex;gap:.6rem;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:.6rem;font-size:.8rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#27b87c;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(224,85,85,.12);color:var(--danger);border:1px solid rgba(224,85,85,.2)}
+.btn-danger:hover{background:rgba(224,85,85,.22)}
+.btn-gold{background:rgba(201,162,39,.15);color:var(--gold);border:1px solid rgba(201,162,39,.25)}
+.btn-gold:hover{background:rgba(201,162,39,.25)}
+
+.content{padding:1.8rem 2rem;flex:1}
+
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.4rem;margin-bottom:1.4rem}
+.card-title{font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;color:var(--ink);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.card-title .icon{font-size:1rem}
+.card-sub{font-size:.82rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.6}
+
+/* OVERVIEW STATS */
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem;margin-bottom:1.4rem}
+.ov-card{background:var(--surface);border:1px solid var(--border);border-radius:.85rem;padding:1.1rem;transition:border-color .2s,transform .2s;cursor:default}
+.ov-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ov-icon{font-size:1.4rem;margin-bottom:.4rem}
+.ov-num{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--ink)}
+.ov-label{font-size:.72rem;color:var(--muted);margin-top:.12rem}
+.ov-badge{display:inline-flex;align-items:center;gap:.3rem;background:rgba(45,158,107,.1);color:var(--accent);font-size:.65rem;font-weight:700;padding:.14rem .48rem;border-radius:100px;margin-top:.3rem}
+
+/* FORM */
+.form-group{margin-bottom:1.1rem}
+label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:.35rem;letter-spacing:.05em;text-transform:uppercase}
+input[type="text"],input[type="email"],input[type="url"],input[type="number"],textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:.55rem;padding:.65rem .85rem;font-size:.86rem;color:var(--ink);font-family:'DM Sans',sans-serif;transition:border-color .2s,box-shadow .2s;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+textarea{resize:vertical;min-height:80px}
+.hint{font-size:.71rem;color:var(--muted);margin-top:.28rem;line-height:1.5}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-info .toggle-name{font-size:.86rem;font-weight:600;color:var(--ink)}
+.toggle-info .toggle-desc{font-size:.74rem;color:var(--muted);margin-top:.12rem}
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:100px;cursor:pointer;transition:.28s}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.28s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px)}
+
+/* TOAST */
+.toast-container{position:fixed;top:1.2rem;right:1.2rem;z-index:9999;display:flex;flex-direction:column;gap:.45rem}
+.toast{padding:.75rem 1.1rem;border-radius:.65rem;font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:.5rem;animation:toastIn .28s ease;box-shadow:var(--sh)}
+.toast.success{background:#1a5c3a;color:#a8f0c8;border:1px solid rgba(45,158,107,.3)}
+.toast.error{background:#5c1a1a;color:#f0a8a8;border:1px solid rgba(224,85,85,.3)}
+.toast.info{background:#1a2a5c;color:#a8c8f0;border:1px solid rgba(59,130,246,.3)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* PHOTO UPLOAD */
+.photo-upload-zone{border:2px dashed var(--border);border-radius:.8rem;padding:2rem;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.photo-upload-zone:hover{border-color:var(--accent);background:var(--accent-glow)}
+.photo-upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-icon{font-size:2.2rem;margin-bottom:.5rem}
+.upload-label{font-size:.85rem;color:var(--muted)}
+.upload-label strong{color:var(--accent)}
+.photo-preview{margin-top:1rem;display:none}
+.photo-preview img{width:100%;max-width:260px;border-radius:.8rem;border:1px solid var(--border)}
+
+/* SCREENSHOT MANAGER */
+.screenshot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.9rem;margin-top:.9rem}
+.ss-item{background:var(--surface2);border:1px solid var(--border);border-radius:.75rem;overflow:hidden;position:relative;transition:border-color .2s}
+.ss-item:hover{border-color:var(--accent)}
+.ss-thumb{width:100%;height:115px;object-fit:cover;display:block;cursor:zoom-in}
+.ss-info{padding:.65rem}
+.ss-name{font-size:.75rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.ss-actions{display:flex;gap:.35rem}
+.ss-btn{font-size:.68rem;padding:.22rem .55rem;border-radius:.35rem;cursor:pointer;border:none;font-weight:600;transition:all .2s}
+.ss-btn.delete{background:rgba(224,85,85,.15);color:var(--danger)}
+.ss-add{border:2px dashed var(--border);border-radius:.75rem;height:165px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.ss-add:hover{border-color:var(--accent);background:var(--accent-glow)}
+.ss-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ss-add-icon{font-size:1.8rem;margin-bottom:.25rem;color:var(--muted)}
+.ss-add-label{font-size:.73rem;color:var(--muted);text-align:center;padding:0 .5rem}
+
+/* CERT MANAGER */
+.cert-list{display:flex;flex-direction:column;gap:.8rem;margin-top:.5rem}
+.cert-item{background:var(--surface2);border:1px solid var(--border);border-radius:.75rem;padding:1rem;transition:border-color .2s}
+.cert-item:hover{border-color:var(--accent)}
+.cert-item-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;gap:.8rem}
+.cert-item-name{font-weight:700;font-size:.88rem;color:var(--ink)}
+.cert-item-issuer{font-size:.74rem;color:var(--accent);margin-top:.15rem}
+.cert-status{display:inline-flex;align-items:center;gap:.3rem;font-size:.67rem;font-weight:700;padding:.18rem .55rem;border-radius:100px}
+.cert-status.verified{background:rgba(45,158,107,.12);color:var(--accent);border:1px solid rgba(45,158,107,.2)}
+.cert-status.pending{background:rgba(201,162,39,.12);color:var(--gold);border:1px solid rgba(201,162,39,.2)}
+
+/* PROJECT DEMO URL STATUS */
+.url-status{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:600;padding:.2rem .6rem;border-radius:100px;margin-top:.4rem}
+.url-status.live{background:rgba(45,158,107,.12);color:var(--accent);border:1px solid rgba(45,158,107,.2)}
+.url-status.internal{background:rgba(224,85,85,.1);color:var(--danger);border:1px solid rgba(224,85,85,.15)}
+.url-status.none{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+/* LIVE PREVIEW FRAME */
+.preview-wrap{position:relative;width:100%;border-radius:.8rem;overflow:hidden;border:1px solid var(--border);background:var(--surface2)}
+.preview-toolbar{display:flex;align-items:center;gap:.5rem;padding:.6rem .9rem;background:var(--surface);border-bottom:1px solid var(--border)}
+.preview-dot{width:10px;height:10px;border-radius:50%}
+.preview-url{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:.35rem;padding:.3rem .7rem;font-size:.74rem;color:var(--muted);font-family:monospace}
+.preview-frame{width:100%;height:600px;border:none;display:block}
+
+/* ACTIVITY LOG */
+.activity-list{display:flex;flex-direction:column;gap:.6rem}
+.activity-item{display:flex;align-items:flex-start;gap:.8rem;padding:.7rem;background:var(--surface2);border-radius:.6rem;border:1px solid var(--border)}
+.activity-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem}
+.activity-text{font-size:.82rem;color:var(--ink);line-height:1.5}
+.activity-time{font-size:.7rem;color:var(--muted);margin-top:.15rem}
+
+/* COLOR SCHEME */
+.scheme-options{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.6rem}
+.scheme-opt{width:42px;height:42px;border-radius:.55rem;cursor:pointer;border:2px solid transparent;transition:border-color .2s,transform .2s;position:relative}
+.scheme-opt:hover{transform:scale(1.1)}
+.scheme-opt.active{border-color:#fff;box-shadow:0 0 0 3px var(--accent)}
+.scheme-opt::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#fff;opacity:0}
+.scheme-opt.active::after{opacity:1}
+
+/* SECTION QUICK NAV */
+.quick-nav{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.5rem}
+.qnav-btn{display:flex;align-items:center;gap:.7rem;background:var(--surface2);border:1px solid var(--border);border-radius:.65rem;padding:.8rem 1rem;cursor:pointer;transition:all .2s;text-align:left}
+.qnav-btn:hover{border-color:var(--accent);background:var(--accent-glow)}
+.qnav-icon{font-size:1.1rem}
+.qnav-label{font-size:.82rem;font-weight:600;color:var(--ink)}
+.qnav-desc{font-size:.7rem;color:var(--muted)}
+
+/* STAT EDITOR */
+.stat-editor-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.stat-editor-item{background:var(--surface2);border:1px solid var(--border);border-radius:.75rem;padding:1rem}
+.stat-editor-label{font-size:.67rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem}
+
+/* REF CARDS */
+.ref-card{background:var(--surface2);border:1px solid var(--border);border-radius:.75rem;padding:1.1rem;margin-bottom:.75rem}
+.ref-card-header{font-size:.75rem;font-weight:700;color:var(--accent);margin-bottom:.7rem;text-transform:uppercase;letter-spacing:.06em}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* SECTION DIVIDER */
+.sec-divider{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:1.4rem 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+
+/* CHANGE INDICATOR */
+.unsaved-dot{width:7px;height:7px;background:var(--gold);border-radius:50%;display:inline-block;margin-left:.4rem;animation:blink 1.5s infinite;display:none}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sidebar{width:100%;height:56px;flex-direction:row;bottom:auto;top:0;overflow-x:auto;overflow-y:hidden}
+  .sb-logo,.sb-section,.sb-footer{display:none}
+  .sb-nav{display:flex;flex-direction:row;padding:.4rem;gap:.2rem}
+  .sb-item{padding:.4rem .7rem;border-left:none;border-bottom:2px solid transparent;flex-direction:column;gap:.15rem;font-size:.64rem;min-width:54px;text-align:center;white-space:nowrap}
+  .sb-item.active{border-bottom-color:var(--accent);border-left:none}
+  .main{margin-left:0;margin-top:56px}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .stat-editor-grid{grid-template-columns:1fr}
+  .topbar{padding:.7rem 1rem}
+  .content{padding:1rem}
+}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-text">JJ<span>.</span> Admin</div>
+    <div class="sb-logo-sub">Portfolio Control Panel v2</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Dashboard</div>
+    <div class="sb-item active" onclick="showPanel('overview',this)"><span class="sb-item-icon">📊</span> Overview</div>
+    <div class="sb-item" onclick="showPanel('preview',this)"><span class="sb-item-icon">👁</span> Live Preview <span class="sb-badge new">NEW</span></div>
+    <div class="sb-item" onclick="showPanel('activity',this)"><span class="sb-item-icon">🕐</span> Activity Log <span class="sb-badge new">NEW</span></div>
+
+    <div class="sb-section">Content</div>
+    <div class="sb-item" onclick="showPanel('profile',this)"><span class="sb-item-icon">👤</span> Profile & Photo</div>
+    <div class="sb-item" onclick="showPanel('hero',this)"><span class="sb-item-icon">🏠</span> Hero Section</div>
+    <div class="sb-item" onclick="showPanel('about',this)"><span class="sb-item-icon">📝</span> About & Bio</div>
+    <div class="sb-item" onclick="showPanel('stats',this)"><span class="sb-item-icon">📈</span> Stats Counter</div>
+    <div class="sb-item" onclick="showPanel('experience',this)"><span class="sb-item-icon">💼</span> Experience</div>
+    <div class="sb-item" onclick="showPanel('projects',this)"><span class="sb-item-icon">🖥</span> Projects & Demo URLs</div>
+    <div class="sb-item" onclick="showPanel('certs',this)"><span class="sb-item-icon">🏅</span> Certifications <span class="sb-badge new">NEW</span></div>
+    <div class="sb-item" onclick="showPanel('references',this)"><span class="sb-item-icon">🗣</span> References</div>
+    <div class="sb-item" onclick="showPanel('achievements',this)"><span class="sb-item-icon">🏆</span> Achievements</div>
+
+    <div class="sb-section">Settings</div>
+    <div class="sb-item" onclick="showPanel('availability',this)"><span class="sb-item-icon">🟢</span> Availability Status <span class="sb-badge new">NEW</span></div>
+    <div class="sb-item" onclick="showPanel('settings',this)"><span class="sb-item-icon">⚙</span> Visibility & Display</div>
+    <div class="sb-item" onclick="showPanel('danger',this)"><span class="sb-item-icon">⚠️</span> Export / Reset</div>
+  </nav>
+  <div class="sb-footer">
+    <a href="index.html" class="sb-back" target="_blank">← Open Portfolio</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="panelTitle">Overview</div>
+      <div class="sync-badge" id="syncBadge">● Synced with Portfolio</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="openPortfolio()">🔗 Open Portfolio</button>
+      <button class="btn btn-gold" onclick="exportData()">📥 Export</button>
+      <button class="btn btn-primary" onclick="saveAll()" id="saveBtn">💾 Save All</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- ═══ OVERVIEW PANEL ═══ -->
+    <div class="panel active" id="panel-overview">
+      <div class="overview-grid">
+        <div class="ov-card"><div class="ov-icon">🖥</div><div class="ov-num">3</div><div class="ov-label">Systems Deployed</div><div class="ov-badge">✓ Live</div></div>
+        <div class="ov-card"><div class="ov-icon">👥</div><div class="ov-num">500+</div><div class="ov-label">Citizens Served</div><div class="ov-badge">✓ Active</div></div>
+        <div class="ov-card"><div class="ov-icon">🏅</div><div class="ov-num" id="ov-certcount">3</div><div class="ov-label">Certifications</div><div class="ov-badge">✓ Verified</div></div>
+        <div class="ov-card"><div class="ov-icon">📅</div><div class="ov-num" id="ov-lastsaved" style="font-size:1rem">Never</div><div class="ov-label">Last Saved</div></div>
+        <div class="ov-card"><div class="ov-icon">🔗</div><div class="ov-num" id="ov-urlcount">0</div><div class="ov-label">Live Demo URLs</div></div>
+        <div class="ov-card"><div class="ov-icon">🟢</div><div class="ov-num" id="ov-status" style="font-size:.85rem">Open</div><div class="ov-label">Availability</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">⚡</span> Quick Actions</div>
+        <div class="quick-nav">
+          <div class="qnav-btn" onclick="showPanel('profile',getSbItem('profile'))">
+            <span class="qnav-icon">📸</span>
+            <div><div class="qnav-label">Update Profile Photo</div><div class="qnav-desc">Hero section photo</div></div>
+          </div>
+          <div class="qnav-btn" onclick="showPanel('projects',getSbItem('projects'))">
+            <span class="qnav-icon">🖼</span>
+            <div><div class="qnav-label">Manage Screenshots</div><div class="qnav-desc">Add / remove project screens</div></div>
+          </div>
+          <div class="qnav-btn" onclick="showPanel('certs',getSbItem('certs'))">
+            <span class="qnav-icon">🏅</span>
+            <div><div class="qnav-label">Certifications</div><div class="qnav-desc">Add new certificate</div></div>
+          </div>
+          <div class="qnav-btn" onclick="showPanel('availability',getSbItem('availability'))">
+            <span class="qnav-icon">🟢</span>
+            <div><div class="qnav-label">Set Availability</div><div class="qnav-desc">Open to work status</div></div>
+          </div>
+          <div class="qnav-btn" onclick="showPanel('stats',getSbItem('stats'))">
+            <span class="qnav-icon">📊</span>
+            <div><div class="qnav-label">Edit Stats</div><div class="qnav-desc">Impact numbers banner</div></div>
+          </div>
+          <div class="qnav-btn" onclick="showPanel('preview',getSbItem('preview'))">
+            <span class="qnav-icon">👁</span>
+            <div><div class="qnav-label">Live Preview</div><div class="qnav-desc">See portfolio live</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📌</span> What's New in Admin v2</div>
+        <div style="display:flex;flex-direction:column;gap:.6rem">
+          <div style="display:flex;gap:.7rem;align-items:flex-start;font-size:.84rem;color:var(--muted)"><span style="color:var(--gold);font-weight:700;flex-shrink:0">NEW</span> <strong style="color:var(--ink)">Live Preview</strong> — See your portfolio rendered right inside the admin panel</div>
+          <div style="display:flex;gap:.7rem;align-items:flex-start;font-size:.84rem;color:var(--muted)"><span style="color:var(--gold);font-weight:700;flex-shrink:0">NEW</span> <strong style="color:var(--ink)">Certifications Manager</strong> — Add, edit, and manage all your certificates with verify links</div>
+          <div style="display:flex;gap:.7rem;align-items:flex-start;font-size:.84rem;color:var(--muted)"><span style="color:var(--gold);font-weight:700;flex-shrink:0">NEW</span> <strong style="color:var(--ink)">Availability Status</strong> — One-click status control synced to portfolio (open/employed/freelance)</div>
+          <div style="display:flex;gap:.7rem;align-items:flex-start;font-size:.84rem;color:var(--muted)"><span style="color:var(--gold);font-weight:700;flex-shrink:0">NEW</span> <strong style="color:var(--ink)">Demo URL Manager</strong> — Set live demo links per project; they appear as green buttons in portfolio</div>
+          <div style="display:flex;gap:.7rem;align-items:flex-start;font-size:.84rem;color:var(--muted)"><span style="color:var(--gold);font-weight:700;flex-shrink:0">NEW</span> <strong style="color:var(--ink)">Activity Log</strong> — See every save, change, and action with timestamps</div>
+          <div style="display:flex;gap:.7rem;align-items:flex-start;font-size:.84rem;color:var(--muted)"><span style="color:var(--accent);font-weight:700;flex-shrink:0">↑</span> <strong style="color:var(--ink)">Unsaved change indicator</strong> — Admin shows a dot when you have unsaved edits</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LIVE PREVIEW PANEL ═══ -->
+    <div class="panel" id="panel-preview">
+      <div class="card">
+        <div class="card-title"><span class="icon">👁</span> Live Portfolio Preview</div>
+        <p class="card-sub">Your portfolio rendered live. Save changes first, then click Refresh to see updates.</p>
+        <div style="display:flex;gap:.7rem;margin-bottom:1rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="refreshPreview()">🔄 Refresh Preview</button>
+          <button class="btn btn-secondary" onclick="openPortfolio()">↗ Open in New Tab</button>
+          <button class="btn btn-secondary" onclick="saveAndRefresh()">💾 Save & Refresh</button>
+        </div>
+        <div class="preview-wrap">
+          <div class="preview-toolbar">
+            <div class="preview-dot" style="background:#ff5f57"></div>
+            <div class="preview-dot" style="background:#febc2e"></div>
+            <div class="preview-dot" style="background:#28c840"></div>
+            <div class="preview-url" id="previewUrl">index.html</div>
+          </div>
+          <iframe class="preview-frame" id="previewFrame" src="index.html" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ACTIVITY LOG PANEL ═══ -->
+    <div class="panel" id="panel-activity">
+      <div class="card">
+        <div class="card-title"><span class="icon">🕐</span> Activity Log</div>
+        <p class="card-sub">A record of all saves and changes made in this admin panel.</p>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+          <button class="btn btn-danger" onclick="clearActivity()">🗑 Clear Log</button>
+        </div>
+        <div class="activity-list" id="activityList">
+          <div style="color:var(--muted);font-size:.84rem;padding:1rem;text-align:center">No activity yet. Start editing to log changes.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROFILE PANEL ═══ -->
+    <div class="panel" id="panel-profile">
+      <div class="card">
+        <div class="card-title"><span class="icon">📸</span> Profile Photo</div>
+        <p class="card-sub">Upload your photo to display in the hero section. Recommended: portrait photo, at least 400×500px.</p>
+        <div class="photo-upload-zone" id="photoUploadZone">
+          <input type="file" id="profilePhotoInput" accept="image/*" onchange="handleProfilePhoto(event)"/>
+          <div class="upload-icon">📷</div>
+          <div class="upload-label"><strong>Click to upload</strong> or drag and drop<br><small style="color:var(--muted)">JPG, PNG, WebP — max 5MB</small></div>
+        </div>
+        <div class="photo-preview" id="photoPreview">
+          <img id="photoPreviewImg" src="" alt="Profile preview"/>
+          <div style="margin-top:.8rem;display:flex;gap:.6rem">
+            <button class="btn btn-danger" onclick="removePhoto()">🗑 Remove Photo</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">👤</span> Personal Information</div>
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input type="text" id="fullName" placeholder="Jayson Jacinto" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>Tagline / Role</label><input type="text" id="tagline" placeholder="IT Developer & Programmer" oninput="markUnsaved()"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Email</label><input type="email" id="contactEmail" placeholder="jacintojayson017@gmail.com" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>Phone</label><input type="text" id="contactPhone" placeholder="0994 811 9640" oninput="markUnsaved()"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Location</label><input type="text" id="contactLocation" placeholder="Valenzuela City, Metro Manila" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>GitHub URL</label><input type="url" id="githubUrl" placeholder="https://github.com/xviijayson" oninput="markUnsaved()"/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ HERO PANEL ═══ -->
+    <div class="panel" id="panel-hero">
+      <div class="card">
+        <div class="card-title"><span class="icon">🏠</span> Hero Section</div>
+        <div class="form-group">
+          <label>Eyebrow Badge Text</label>
+          <input type="text" id="heroBadge" placeholder="Open to Work — OJT / Full-time IT Role" oninput="markUnsaved()"/>
+          <p class="hint">The small animated badge shown above your name in the hero</p>
+        </div>
+        <div class="form-group">
+          <label>Hero Subtitle Paragraph</label>
+          <textarea id="heroSubtitle" oninput="markUnsaved()" placeholder="Building real-world government systems..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Typewriter Phrases (one per line)</label>
+          <textarea id="twPhrases" rows="6" oninput="markUnsaved()" placeholder="IT Developer&#10;System Builder&#10;Firebase Expert&#10;UI/UX Designer&#10;Gov't Tech Dev"></textarea>
+          <p class="hint">Each line becomes one of the rotating phrases in the hero section</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ABOUT PANEL ═══ -->
+    <div class="panel" id="panel-about">
+      <div class="card">
+        <div class="card-title"><span class="icon">📝</span> About / Bio Paragraphs</div>
+        <div class="form-group"><label>Paragraph 1 — Main Intro</label><textarea id="bio1" rows="4" oninput="markUnsaved()" placeholder="I'm a BSIT student and government system developer..."></textarea></div>
+        <div class="form-group"><label>Paragraph 2 — Systems Work</label><textarea id="bio2" rows="4" oninput="markUnsaved()" placeholder="At the Office of the Congressman..."></textarea></div>
+        <div class="form-group"><label>Paragraph 3 — Passion / Closing</label><textarea id="bio3" rows="4" oninput="markUnsaved()" placeholder="I'm passionate about solving real-world problems..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- ═══ STATS PANEL ═══ -->
+    <div class="panel" id="panel-stats">
+      <div class="card">
+        <div class="card-title"><span class="icon">📈</span> Impact Stats Counter</div>
+        <p class="card-sub">These are the 4 animated numbers in the dark banner. Edit values, suffixes and labels.</p>
+        <div class="stat-editor-grid">
+          <div class="stat-editor-item">
+            <div class="stat-editor-label">Stat 1 — Systems</div>
+            <div class="form-group"><label>Number</label><input type="text" id="stat1num" placeholder="3" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Suffix</label><input type="text" id="stat1suffix" placeholder="" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Label</label><input type="text" id="stat1label" placeholder="Systems Built & Deployed" oninput="markUnsaved()"/></div>
+          </div>
+          <div class="stat-editor-item">
+            <div class="stat-editor-label">Stat 2 — Requests</div>
+            <div class="form-group"><label>Number</label><input type="text" id="stat2num" placeholder="200" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Suffix</label><input type="text" id="stat2suffix" placeholder="+" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Label</label><input type="text" id="stat2label" placeholder="Citizen Requests Processed" oninput="markUnsaved()"/></div>
+          </div>
+          <div class="stat-editor-item">
+            <div class="stat-editor-label">Stat 3 — Citizens</div>
+            <div class="form-group"><label>Number</label><input type="text" id="stat3num" placeholder="500" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Suffix</label><input type="text" id="stat3suffix" placeholder="+" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Label</label><input type="text" id="stat3label" placeholder="Citizens Served Daily" oninput="markUnsaved()"/></div>
+          </div>
+          <div class="stat-editor-item">
+            <div class="stat-editor-label">Stat 4 — Time Saved</div>
+            <div class="form-group"><label>Number</label><input type="text" id="stat4num" placeholder="80" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Suffix</label><input type="text" id="stat4suffix" placeholder="%" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Label</label><input type="text" id="stat4label" placeholder="Report Time Saved" oninput="markUnsaved()"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ EXPERIENCE PANEL ═══ -->
+    <div class="panel" id="panel-experience">
+      <div class="card">
+        <div class="card-title"><span class="icon">💼</span> Work Experience</div>
+        <div style="background:var(--surface2);border-radius:.75rem;padding:1rem;margin-bottom:1rem;border:1px solid var(--border)">
+          <div class="ref-card-header">Position 1 — Office of the Congressman</div>
+          <div class="form-group"><label>Job Title</label><input type="text" id="exp1title" placeholder="System Developer & Programmer" oninput="markUnsaved()"/></div>
+          <div class="form-row">
+            <div class="form-group"><label>Organization</label><input type="text" id="exp1org" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Date Range</label><input type="text" id="exp1date" placeholder="2022 – Present" oninput="markUnsaved()"/></div>
+          </div>
+          <div class="form-group"><label>Description Bullets (one per line)</label><textarea id="exp1desc" rows="5" oninput="markUnsaved()"></textarea></div>
+        </div>
+        <div style="background:var(--surface2);border-radius:.75rem;padding:1rem;border:1px solid var(--border)">
+          <div class="ref-card-header">Position 2 — OJT</div>
+          <div class="form-group"><label>Job Title</label><input type="text" id="exp2title" placeholder="Technical Support Intern (OJT)" oninput="markUnsaved()"/></div>
+          <div class="form-row">
+            <div class="form-group"><label>Organization</label><input type="text" id="exp2org" oninput="markUnsaved()"/></div>
+            <div class="form-group"><label>Date Range</label><input type="text" id="exp2date" placeholder="OJT Period" oninput="markUnsaved()"/></div>
+          </div>
+          <div class="form-group"><label>Description Bullets (one per line)</label><textarea id="exp2desc" rows="4" oninput="markUnsaved()"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECTS PANEL ═══ -->
+    <div class="panel" id="panel-projects">
+      <div class="card">
+        <div class="card-title"><span class="icon">🔗</span> Live Demo URLs</div>
+        <p class="card-sub">If your system has a public URL, add it here — it will appear as a green "Live Demo" button on the portfolio. Leave blank for internal systems.</p>
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:.75rem;padding:1rem;margin-bottom:.8rem">
+          <div class="ref-card-header">Cong Assistance System (CAS)</div>
+          <div class="form-group">
+            <label>Live Demo URL</label>
+            <input type="url" id="casUrl" placeholder="https://your-cas-url.web.app" oninput="updateUrlStatus('cas');markUnsaved()"/>
+          </div>
+          <div id="cas-url-status" class="url-status none">🔒 Internal — No public demo</div>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:.75rem;padding:1rem;margin-bottom:.8rem">
+          <div class="ref-card-header">Medical Inventory Management System</div>
+          <div class="form-group">
+            <label>Live Demo URL</label>
+            <input type="url" id="medicUrl" placeholder="https://your-medic-url.web.app" oninput="updateUrlStatus('medic');markUnsaved()"/>
+          </div>
+          <div id="medic-url-status" class="url-status none">🔒 Internal — No public demo</div>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:.75rem;padding:1rem">
+          <div class="ref-card-header">OIS Portal</div>
+          <div class="form-group">
+            <label>Live Demo URL</label>
+            <input type="url" id="oisUrl" placeholder="https://your-ois-url.web.app" oninput="updateUrlStatus('ois');markUnsaved()"/>
+          </div>
+          <div id="ois-url-status" class="url-status none">🔒 Internal — No public demo</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🖥</span> Project Screenshots</div>
+        <p class="card-sub">Upload real screenshots. They appear in the lightbox when visitors click "Screenshots" on a project card. Screenshots from the portfolio are already embedded — upload here to override.</p>
+
+        <div class="sec-divider">Cong Assistance System</div>
+        <div class="screenshot-grid" id="ss-cas"></div>
+
+        <div class="sec-divider" style="margin-top:1.5rem">Medical Inventory System</div>
+        <div class="screenshot-grid" id="ss-medic"></div>
+
+        <div class="sec-divider" style="margin-top:1.5rem">OIS Portal</div>
+        <div class="screenshot-grid" id="ss-ois"></div>
+      </div>
+    </div>
+
+    <!-- ═══ CERTIFICATIONS PANEL ═══ -->
+    <div class="panel" id="panel-certs">
+      <div class="card">
+        <div class="card-title"><span class="icon">🏅</span> Certifications Manager</div>
+        <p class="card-sub">Manage all your certifications. These sync to the Certifications section of the portfolio. Add new ones as you earn them.</p>
+
+        <div class="cert-list" id="certList"></div>
+
+        <button class="btn btn-secondary" onclick="addCert()" style="margin-top:1rem;width:100%">+ Add New Certification</button>
+      </div>
+    </div>
+
+    <!-- ═══ REFERENCES PANEL ═══ -->
+    <div class="panel" id="panel-references">
+      <div class="card">
+        <div class="card-title"><span class="icon">🗣</span> References / Testimonials</div>
+        <p class="card-sub">Edit the quotes shown in the References section.</p>
+        <div class="ref-card">
+          <div class="ref-card-header">Reference 1 — Office of Congressman</div>
+          <div class="form-group"><label>Name</label><input type="text" id="ref1name" placeholder="Sir John Paul Olea" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>Title / Role</label><input type="text" id="ref1role" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>Quote</label><textarea id="ref1quote" rows="3" oninput="markUnsaved()"></textarea></div>
+        </div>
+        <div class="ref-card">
+          <div class="ref-card-header">Reference 2 — School OJT</div>
+          <div class="form-group"><label>Name</label><input type="text" id="ref2name" placeholder="School Coordinator" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>Title / Role</label><input type="text" id="ref2role" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>Quote</label><textarea id="ref2quote" rows="3" oninput="markUnsaved()"></textarea></div>
+        </div>
+        <div class="ref-card">
+          <div class="ref-card-header">Reference 3 — Professor</div>
+          <div class="form-group"><label>Name</label><input type="text" id="ref3name" placeholder="Prof. Domingo Tanael" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>Title / Role</label><input type="text" id="ref3role" oninput="markUnsaved()"/></div>
+          <div class="form-group"><label>Quote</label><textarea id="ref3quote" rows="3" oninput="markUnsaved()"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ACHIEVEMENTS PANEL ═══ -->
+    <div class="panel" id="panel-achievements">
+      <div class="card">
+        <div class="card-title"><span class="icon">🏆</span> Achievements / Journey Milestones</div>
+        <p class="card-sub">Add or edit milestone cards shown in the Journey section.</p>
+        <div id="ach-list"></div>
+        <button class="btn btn-secondary" onclick="addAchievement()" style="margin-top:.8rem">+ Add Milestone</button>
+      </div>
+    </div>
+
+    <!-- ═══ AVAILABILITY PANEL ═══ -->
+    <div class="panel" id="panel-availability">
+      <div class="card">
+        <div class="card-title"><span class="icon">🟢</span> Availability Status</div>
+        <p class="card-sub">Set your current availability. This updates the badge in the portfolio hero and the footer availability text. Save to apply.</p>
+
+        <div style="display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.2rem">
+          <label class="avail-option" onclick="setAvail('open',this)">
+            <input type="radio" name="avail" value="open" id="avail-open" style="display:none"/>
+            <div class="avail-card" id="avail-card-open">
+              <span style="font-size:1.2rem">🟢</span>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--ink)">Open to Opportunities</div><div style="font-size:.78rem;color:var(--muted)">Actively looking for OJT / Junior IT roles</div></div>
+            </div>
+          </label>
+          <label class="avail-option" onclick="setAvail('employed',this)">
+            <input type="radio" name="avail" value="employed" id="avail-employed" style="display:none"/>
+            <div class="avail-card" id="avail-card-employed">
+              <span style="font-size:1.2rem">🔴</span>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--ink)">Currently Employed</div><div style="font-size:.78rem;color:var(--muted)">Not available for new roles right now</div></div>
+            </div>
+          </label>
+          <label class="avail-option" onclick="setAvail('freelance',this)">
+            <input type="radio" name="avail" value="freelance" id="avail-freelance" style="display:none"/>
+            <div class="avail-card" id="avail-card-freelance">
+              <span style="font-size:1.2rem">🟡</span>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--ink)">Available for Freelance</div><div style="font-size:.78rem;color:var(--muted)">Open for project-based work</div></div>
+            </div>
+          </label>
+          <label class="avail-option" onclick="setAvail('custom',this)">
+            <input type="radio" name="avail" value="custom" id="avail-custom" style="display:none"/>
+            <div class="avail-card" id="avail-card-custom">
+              <span style="font-size:1.2rem">✏️</span>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--ink)">Custom Status</div><div style="font-size:.78rem;color:var(--muted)">Write your own availability text</div></div>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-group" id="customStatusGroup" style="display:none">
+          <label>Custom Status Text</label>
+          <input type="text" id="customStatus" placeholder="e.g. Available for part-time IT work" oninput="markUnsaved()"/>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:.65rem;padding:.9rem;margin-top:.5rem">
+          <div style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem">Preview in Portfolio</div>
+          <div id="avail-preview" style="font-size:.88rem;color:var(--ink)">🟢 Open to OJT &amp; Junior IT Roles</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS PANEL ═══ -->
+    <div class="panel" id="panel-settings">
+      <div class="card">
+        <div class="card-title"><span class="icon">⚙</span> Section Visibility</div>
+        <p class="card-sub">Toggle portfolio sections on or off. Saves with your other data.</p>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Stats Counter Banner</div><div class="toggle-desc">The animated numbers banner</div></div><label class="toggle"><input type="checkbox" id="toggle-stats" checked/><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Achievements / Journey</div><div class="toggle-desc">The milestone cards section</div></div><label class="toggle"><input type="checkbox" id="toggle-achievements" checked/><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Certifications Showcase</div><div class="toggle-desc">The certificate preview cards section</div></div><label class="toggle"><input type="checkbox" id="toggle-certs" checked/><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Currently Learning</div><div class="toggle-desc">The learning progress cards</div></div><label class="toggle"><input type="checkbox" id="toggle-learning" checked/><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Hobbies Section</div><div class="toggle-desc">Beyond the Code personal section</div></div><label class="toggle"><input type="checkbox" id="toggle-hobbies" checked/><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">WhatsApp Float Button</div><div class="toggle-desc">The green floating WhatsApp button</div></div><label class="toggle"><input type="checkbox" id="toggle-wa" checked/><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Open to Work Badge</div><div class="toggle-desc">The animated eyebrow badge in hero</div></div><label class="toggle"><input type="checkbox" id="toggle-opentowork" checked/><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Custom Cursor</div><div class="toggle-desc">The green dot + ring cursor effect</div></div><label class="toggle"><input type="checkbox" id="toggle-cursor" checked/><span class="toggle-slider"></span></label></div>
+      </div>
+    </div>
+
+    <!-- ═══ DANGER PANEL ═══ -->
+    <div class="panel" id="panel-danger">
+      <div class="card">
+        <div class="card-title"><span class="icon">📤</span> Export / Import Data</div>
+        <p class="card-sub">Export all admin settings as JSON. Re-import to restore. Does not include the embedded screenshots from the portfolio (those are baked in).</p>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+          <button class="btn btn-secondary" onclick="exportData()">📥 Export Settings JSON</button>
+          <div style="position:relative">
+            <button class="btn btn-secondary">📤 Import Settings</button>
+            <input type="file" accept=".json" onchange="importData(event)" style="position:absolute;inset:0;opacity:0;cursor:pointer"/>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(224,85,85,.3)">
+        <div class="card-title" style="color:var(--danger)"><span class="icon">⚠️</span> Danger Zone</div>
+        <p class="card-sub">Clear all saved admin data. Portfolio screenshots embedded in the portfolio are NOT affected — only your admin panel settings will be reset.</p>
+        <button class="btn btn-danger" onclick="resetAll()">🗑 Reset All Portfolio Settings</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<style>
+.avail-card{display:flex;align-items:center;gap:.9rem;background:var(--surface2);border:2px solid var(--border);border-radius:.75rem;padding:.9rem 1.1rem;cursor:pointer;transition:all .2s}
+.avail-card:hover{border-color:var(--accent);background:var(--accent-glow)}
+.avail-card.selected{border-color:var(--accent);background:var(--accent-glow)}
+</style>
+
+<script>
+var DATA_KEY = 'portfolio_data_v2';
+var data = {};
+var screenshots = {};
+var achItems = [];
+var certItems = [];
+var activityLog = [];
+var currentAvail = 'open';
+var hasUnsaved = false;
+
+// ── Load ──
+function loadData() {
+  try {
+    var raw = localStorage.getItem(DATA_KEY);
+    if (raw) data = JSON.parse(raw);
+    if (data.screenshots) screenshots = data.screenshots;
+    if (data.certItems) certItems = data.certItems;
+    if (data.activityLog) activityLog = data.activityLog;
+    currentAvail = data.availStatus || 'open';
+  } catch(e) { data = {}; }
+  populateFields();
+  renderAllScreenshots();
+  loadAchievements();
+  renderCerts();
+  renderActivity();
+  updateLastSaved();
+  updateOverview();
+  setAvail(currentAvail, null, true);
+  updateUrlStatuses();
+}
+
+function saveAll() {
+  gatherFields();
+  data.screenshots = screenshots;
+  data.certItems = certItems;
+  data.activityLog = activityLog;
+  data.achievements = achItems;
+  data.lastSaved = new Date().toISOString();
+  data.availStatus = currentAvail;
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    // Also write to the shared key that portfolio reads
+    localStorage.setItem('portfolio_data', JSON.stringify(data));
+    showToast('All changes saved & synced to portfolio!', 'success');
+    logActivity('💾 All settings saved and synced to portfolio');
+    updateLastSaved();
+    updateOverview();
+    hasUnsaved = false;
+    document.getElementById('saveBtn').textContent = '💾 Save All';
+    document.getElementById('syncBadge').textContent = '● Synced with Portfolio';
+  } catch(e) {
+    showToast('Save failed — localStorage may be full', 'error');
+  }
+}
+
+function markUnsaved() {
+  if (!hasUnsaved) {
+    hasUnsaved = true;
+    document.getElementById('saveBtn').textContent = '💾 Save All ●';
+    document.getElementById('syncBadge').textContent = '● Unsaved changes';
+  }
+}
+
+function gatherFields() {
+  var fields = ['fullName','tagline','contactEmail','contactPhone','contactLocation','githubUrl',
+    'heroBadge','heroSubtitle','twPhrases','bio1','bio2','bio3',
+    'stat1num','stat1suffix','stat1label','stat2num','stat2suffix','stat2label',
+    'stat3num','stat3suffix','stat3label','stat4num','stat4suffix','stat4label',
+    'exp1title','exp1org','exp1date','exp1desc','exp2title','exp2org','exp2date','exp2desc',
+    'ref1name','ref1role','ref1quote','ref2name','ref2role','ref2quote','ref3name','ref3role','ref3quote',
+    'casUrl','medicUrl','oisUrl','customStatus'];
+  fields.forEach(function(f) {
+    var el = document.getElementById(f);
+    if (el) data[f] = el.value;
+  });
+  ['stats','achievements','certs','learning','hobbies','wa','opentowork','cursor'].forEach(function(t) {
+    var el = document.getElementById('toggle-'+t);
+    if (el) data['toggle_'+t] = el.checked;
+  });
+  data.achievements = achItems;
+}
+
+function populateFields() {
+  var defaults = {
+    fullName:'Jayson Jacinto', tagline:'IT Developer & Programmer',
+    contactEmail:'jacintojayson017@gmail.com', contactPhone:'0994 811 9640',
+    contactLocation:'Valenzuela City, Metro Manila', githubUrl:'https://github.com/xviijayson',
+    heroBadge:'Open to Work — OJT / Full-time IT Role',
+    heroSubtitle:'Building real-world government systems that serve communities — from the Office of the Congressman to campus IT labs.',
+    twPhrases:'IT Developer\nSystem Builder\nFirebase Expert\nUI/UX Designer\nGov\'t Tech Dev',
+    stat1num:'3', stat1suffix:'', stat1label:'Systems Built & Deployed',
+    stat2num:'200', stat2suffix:'+', stat2label:'Citizen Requests Processed',
+    stat3num:'500', stat3suffix:'+', stat3label:'Citizens Served Daily',
+    stat4num:'80', stat4suffix:'%', stat4label:'Report Time Saved',
+    ref1name:'Sir John Paul Olea', ref1role:'Head of IT — Office of the Congressman, Valenzuela City',
+    ref1quote:'Jayson demonstrated exceptional technical skills and dedication during his time developing our office systems. His ability to understand our operational needs and translate them into working software was impressive for someone still in school.',
+    ref2name:'School Coordinator', ref2role:'Santiago A. De Guzman Elementary School',
+    ref2quote:'He maintained our computer laboratory with great responsibility and professionalism. Whenever there was a technical issue, Jayson resolved it quickly.',
+    ref3name:'Prof. Domingo Tanael', ref3role:'IT Professor — Global Reciprocal College',
+    ref3quote:'One of our most hardworking and talented BSIT students. Jayson consistently goes beyond what is expected.',
+    exp1title:'System Developer & Programmer', exp1org:'Office of the Congressman — Valenzuela City District',
+    exp1date:'2022 – Present',
+    exp1desc:'Solely designed and built the Cong Assistance System — full citizen services platform\nSolely developed the Medical Inventory Management System\nCo-developed the Office Information System (OIS Portal)\nAll 3 systems Firebase-powered with zero downtime since deployment',
+    exp2title:'Technical Support Intern (OJT)', exp2org:'Santiago A. De Guzman Elementary School', exp2date:'OJT Period',
+    exp2desc:'Maintained school computer laboratory ensuring 100% system uptime\nPerformed hardware assembly, diagnostics, and routine maintenance\nResolved software and network connectivity issues'
+  };
+  Object.keys(defaults).forEach(function(k) {
+    var el = document.getElementById(k);
+    if (el) el.value = data[k] !== undefined ? data[k] : defaults[k];
+  });
+  ['stats','achievements','certs','learning','hobbies','wa','opentowork','cursor'].forEach(function(t) {
+    var el = document.getElementById('toggle-'+t);
+    if (el) el.checked = data['toggle_'+t] !== false;
+  });
+  if (data.profilePhoto) {
+    document.getElementById('photoPreviewImg').src = data.profilePhoto;
+    document.getElementById('photoPreview').style.display = 'block';
+  }
+}
+
+function updateLastSaved() {
+  var el = document.getElementById('ov-lastsaved');
+  if (!el) return;
+  if (data.lastSaved) {
+    el.textContent = new Date(data.lastSaved).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+    el.title = new Date(data.lastSaved).toLocaleString('en-PH');
+  }
+}
+
+function updateOverview() {
+  document.getElementById('ov-certcount').textContent = certItems.length || 3;
+  var urls = [data.casUrl, data.medicUrl, data.oisUrl].filter(function(u){ return u && u.trim(); });
+  document.getElementById('ov-urlcount').textContent = urls.length;
+  var statusMap = {open:'Open',employed:'Employed',freelance:'Freelance',custom:'Custom'};
+  document.getElementById('ov-status').textContent = statusMap[currentAvail] || 'Open';
+}
+
+// ── Panel Navigation ──
+function showPanel(id, clicked) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.sb-item').forEach(function(i){ i.classList.remove('active'); });
+  var panel = document.getElementById('panel-'+id);
+  if (panel) panel.classList.add('active');
+  if (clicked) clicked.classList.add('active');
+  var titles = {
+    overview:'Overview', preview:'Live Preview', activity:'Activity Log',
+    profile:'Profile & Photo', hero:'Hero Section', about:'About & Bio',
+    stats:'Stats Counter', experience:'Work Experience', projects:'Projects & Demo URLs',
+    certs:'Certifications', references:'References / Testimonials',
+    achievements:'Achievements & Journey', availability:'Availability Status',
+    settings:'Visibility & Display', danger:'Export / Reset'
+  };
+  document.getElementById('panelTitle').textContent = titles[id] || id;
+}
+
+function getSbItem(id) {
+  var items = document.querySelectorAll('.sb-item');
+  for (var i=0;i<items.length;i++){
+    if (items[i].getAttribute('onclick') && items[i].getAttribute('onclick').includes("'"+id+"'")) return items[i];
+  }
+  return null;
+}
+
+function openPortfolio() {
+  window.open('index.html','_blank');
+}
+
+// ── Preview ──
+function refreshPreview() {
+  var frame = document.getElementById('previewFrame');
+  frame.src = frame.src;
+  showToast('Preview refreshed', 'info');
+}
+function saveAndRefresh() {
+  saveAll();
+  setTimeout(refreshPreview, 500);
+}
+
+// ── Photo Upload ──
+function handleProfilePhoto(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 5*1024*1024) { showToast('File too large (max 5MB)','error'); return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    data.profilePhoto = e.target.result;
+    document.getElementById('photoPreviewImg').src = e.target.result;
+    document.getElementById('photoPreview').style.display = 'block';
+    markUnsaved();
+    logActivity('📸 Profile photo updated');
+    showToast('Photo loaded! Save to apply.','success');
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto() {
+  data.profilePhoto = null;
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('profilePhotoInput').value = '';
+  markUnsaved();
+  showToast('Photo removed','success');
+}
+
+// ── Screenshot Uploads ──
+var SS_SLOTS = {
+  cas:['Splash Screen','Login Page','Main Dashboard','All Records','Reports Module','Request Form'],
+  medic:['Splash Screen','Login Page','Dashboard','Inventory List','Claims History','Add Medicine'],
+  ois:['Client Search Splash','Admin Dashboard','Check Record','Client Records Table']
+};
+
+function triggerSSUpload(proj, idx) {
+  var inp = document.getElementById('ss-'+proj+'-'+idx+'-input');
+  if (inp) inp.click();
+}
+
+function handleSSUpload(event, proj, idx) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    if (!screenshots[proj]) screenshots[proj] = [];
+    while (screenshots[proj].length <= idx) screenshots[proj].push(null);
+    var label = (SS_SLOTS[proj]||[])[idx] || 'Screen '+(idx+1);
+    screenshots[proj][idx] = {img: e.target.result, label: label};
+    renderProjectScreenshots(proj);
+    markUnsaved();
+    logActivity('🖼 Screenshot added: '+proj.toUpperCase()+' — '+label);
+    showToast('Screenshot added! Save to apply.','success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderProjectScreenshots(proj) {
+  var container = document.getElementById('ss-'+proj);
+  if (!container) return;
+  var slots = SS_SLOTS[proj] || ['Screen 1','Screen 2','Screen 3'];
+  var html = '';
+  slots.forEach(function(label, idx) {
+    var ss = screenshots[proj] && screenshots[proj][idx];
+    if (ss && ss.img) {
+      html += '<div class="ss-item">';
+      html += '<img class="ss-thumb" src="'+ss.img+'" alt="'+label+'" onclick="adminZoom(\''+ss.img+'\',\''+label+'\')"/>';
+      html += '<div class="ss-info"><div class="ss-name">'+label+'</div>';
+      html += '<div class="ss-actions"><button class="ss-btn delete" onclick="deleteScreenshot(\''+proj+'\','+idx+')">🗑 Remove</button></div></div></div>';
+    } else {
+      html += '<div class="ss-add">';
+      html += '<input type="file" accept="image/*" id="ss-'+proj+'-'+idx+'-input" onchange="handleSSUpload(event,\''+proj+'\','+idx+')"/>';
+      html += '<div class="ss-add-icon">+</div><div class="ss-add-label">'+label+'</div></div>';
+    }
+  });
+  container.innerHTML = html;
+}
+
+function renderAllScreenshots() {
+  Object.keys(SS_SLOTS).forEach(function(proj){ renderProjectScreenshots(proj); });
+}
+
+function deleteScreenshot(proj, idx) {
+  if (screenshots[proj]) screenshots[proj][idx] = null;
+  renderProjectScreenshots(proj);
+  markUnsaved();
+  showToast('Screenshot removed','success');
+}
+
+function adminZoom(src, label) {
+  var w = window.open('','_blank','width=1200,height=800');
+  w.document.write('<html><body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="'+src+'" style="max-width:100%;max-height:100vh;object-fit:contain"/></body></html>');
+}
+
+// ── Demo URL Status ──
+function updateUrlStatus(proj) {
+  var val = (document.getElementById(proj+'Url')||{}).value || '';
+  var el = document.getElementById(proj+'-url-status');
+  if (!el) return;
+  if (val.trim()) {
+    el.className = 'url-status live';
+    el.textContent = '🟢 Live Demo URL set';
+  } else {
+    el.className = 'url-status none';
+    el.textContent = '🔒 Internal — No public demo';
+  }
+  updateOverview();
+}
+function updateUrlStatuses() {
+  ['cas','medic','ois'].forEach(updateUrlStatus);
+}
+
+// ── Certifications ──
+var DEFAULT_CERTS = [
+  {name:'IT Customer Support Basics',issuer:'Cisco Networking Academy',date:'April 2026',certId:'638e1dcd-2dea-4a01-9a82-ff01495e67f9',verifyUrl:'https://www.netacad.com/certificates/validate',status:'verified'},
+  {name:'Computer Hardware Basics',issuer:'Cisco Networking Academy',date:'April 20, 2026',certId:'84af28a0-f13a-4850-9df3-8f8da10cee61',verifyUrl:'https://www.netacad.com/certificates/validate',status:'verified'},
+  {name:'Computer Systems Servicing NC II (CSS NC II)',issuer:'TESDA — Technical Education & Skills Dev\'t Authority',date:'2018',certId:'CSS NC II',verifyUrl:'',status:'verified'}
+];
+
+function renderCerts() {
+  if (!certItems.length) certItems = JSON.parse(JSON.stringify(DEFAULT_CERTS));
+  var el = document.getElementById('certList');
+  if (!el) return;
+  var html = '';
+  certItems.forEach(function(c,i) {
+    html += '<div class="cert-item">';
+    html += '<div class="cert-item-header"><div><div class="cert-item-name">'+c.name+'</div><div class="cert-item-issuer">'+c.issuer+'</div></div>';
+    html += '<span class="cert-status '+(c.status||'verified')+'">'+((c.status==='verified')?'✓ Verified':'⏳ Pending')+'</span></div>';
+    html += '<div class="form-row"><div class="form-group"><label>Certificate Name</label><input type="text" value="'+c.name+'" oninput="certItems['+i+'].name=this.value;markUnsaved()"/></div>';
+    html += '<div class="form-group"><label>Issuing Organization</label><input type="text" value="'+c.issuer+'" oninput="certItems['+i+'].issuer=this.value;markUnsaved()"/></div></div>';
+    html += '<div class="form-row"><div class="form-group"><label>Date Completed</label><input type="text" value="'+c.date+'" oninput="certItems['+i+'].date=this.value;markUnsaved()"/></div>';
+    html += '<div class="form-group"><label>Certificate ID</label><input type="text" value="'+(c.certId||'')+'" oninput="certItems['+i+'].certId=this.value;markUnsaved()"/></div></div>';
+    html += '<div class="form-group"><label>Verify URL (optional)</label><input type="url" value="'+(c.verifyUrl||'')+'" placeholder="https://..." oninput="certItems['+i+'].verifyUrl=this.value;markUnsaved()"/></div>';
+    html += '<div style="display:flex;gap:.6rem;margin-top:.4rem">';
+    html += '<select onchange="certItems['+i+'].status=this.value;renderCerts();markUnsaved()" style="max-width:160px"><option value="verified"'+(c.status==='verified'?' selected':'')+'>✓ Verified</option><option value="pending"'+(c.status==='pending'?' selected':'')+'>⏳ Pending</option></select>';
+    html += '<button class="btn btn-danger" onclick="deleteCert('+i+')" style="padding:.35rem .7rem;font-size:.75rem">🗑 Remove</button>';
+    if (c.verifyUrl) html += '<a href="'+c.verifyUrl+'" target="_blank" class="btn btn-secondary" style="padding:.35rem .7rem;font-size:.75rem">🔗 Verify</a>';
+    html += '</div></div>';
+  });
+  el.innerHTML = html;
+  updateOverview();
+}
+
+function addCert() {
+  certItems.push({name:'New Certificate',issuer:'Issuing Organization',date:'2026',certId:'',verifyUrl:'',status:'pending'});
+  renderCerts();
+  markUnsaved();
+  logActivity('🏅 New certification added');
+}
+
+function deleteCert(i) {
+  if (!confirm('Remove this certificate?')) return;
+  certItems.splice(i,1);
+  renderCerts();
+  markUnsaved();
+}
+
+// ── Achievements ──
+function loadAchievements() {
+  achItems = data.achievements || [
+    {icon:'🎓',year:'2016–2018',title:'ICT Strand — Valenzuela National High School',desc:'Started the IT journey.',badge:'Foundation'},
+    {icon:'🏅',year:'2018',title:'CSS NC II — TESDA Certified',desc:'Completed TESDA-accredited qualification.',badge:'TESDA Certified'},
+    {icon:'🏛',year:'2022–Present',title:'BSIT — Global Reciprocal College',desc:'Bachelor of Science in Information Technology.',badge:'College'},
+    {icon:'👑',year:'2023',title:'Cong Assistance System — Sole Developer',desc:'Solely built the citizen services platform.',badge:'Sole Developer'},
+    {icon:'💊',year:'2024',title:'Medical Inventory System — Sole Developer',desc:'Solely built healthcare stock tracking.',badge:'Sole Developer'},
+    {icon:'🏛',year:'Apr 2026',title:'Cisco IT Customer Support & Computer Hardware Basics',desc:'2 Cisco Networking Academy certifications.',badge:'Cisco Academy'}
+  ];
+  renderAchievements();
+}
+
+function renderAchievements() {
+  var el = document.getElementById('ach-list');
+  if (!el) return;
+  var html = '';
+  achItems.forEach(function(a,i) {
+    html += '<div style="background:var(--surface2);border:1px solid var(--border);border-radius:.7rem;padding:1rem;margin-bottom:.7rem">';
+    html += '<div style="display:flex;gap:.7rem;margin-bottom:.7rem;align-items:center">';
+    html += '<span style="font-size:1.3rem">'+a.icon+'</span><div style="flex:1"><strong style="font-size:.87rem;color:var(--ink)">'+a.title+'</strong><div style="font-size:.73rem;color:var(--accent)">'+a.year+'</div></div>';
+    html += '<button class="btn btn-danger" onclick="deleteAchievement('+i+')" style="padding:.28rem .6rem;font-size:.7rem">🗑</button></div>';
+    html += '<div class="form-row"><div class="form-group"><label>Icon</label><input type="text" value="'+a.icon+'" oninput="achItems['+i+'].icon=this.value;markUnsaved()" style="width:70px"/></div>';
+    html += '<div class="form-group"><label>Year</label><input type="text" value="'+a.year+'" oninput="achItems['+i+'].year=this.value;markUnsaved()"/></div></div>';
+    html += '<div class="form-group"><label>Title</label><input type="text" value="'+a.title+'" oninput="achItems['+i+'].title=this.value;markUnsaved()" style="width:100%"/></div>';
+    html += '<div class="form-group"><label>Description</label><textarea rows="2" oninput="achItems['+i+'].desc=this.value;markUnsaved()" style="width:100%">'+a.desc+'</textarea></div>';
+    html += '<div class="form-group"><label>Badge Label</label><input type="text" value="'+(a.badge||'')+'" oninput="achItems['+i+'].badge=this.value;markUnsaved()" style="width:100%"/></div>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function addAchievement() {
+  achItems.push({icon:'⭐',year:'2026',title:'New Milestone',desc:'Describe this achievement.',badge:''});
+  renderAchievements();
+  markUnsaved();
+}
+function deleteAchievement(i) {
+  achItems.splice(i,1);
+  renderAchievements();
+  markUnsaved();
+}
+
+// ── Availability ──
+function setAvail(val, clicked, silent) {
+  currentAvail = val;
+  document.querySelectorAll('.avail-card').forEach(function(c){ c.classList.remove('selected'); });
+  var card = document.getElementById('avail-card-'+val);
+  if (card) card.classList.add('selected');
+  var radio = document.getElementById('avail-'+val);
+  if (radio) radio.checked = true;
+  var cg = document.getElementById('customStatusGroup');
+  if (cg) cg.style.display = val === 'custom' ? 'block' : 'none';
+  var previewMap = {
+    open:'🟢 Open to OJT &amp; Junior IT Roles',
+    employed:'🔴 Currently Employed — Not Available',
+    freelance:'🟡 Available for Freelance Projects',
+    custom:'✏️ ' + (document.getElementById('customStatus') ? document.getElementById('customStatus').value || 'Custom status...' : '')
+  };
+  var prev = document.getElementById('avail-preview');
+  if (prev) prev.innerHTML = previewMap[val] || '';
+  if (!silent) markUnsaved();
+  updateOverview();
+}
+
+// ── Activity Log ──
+function logActivity(msg) {
+  var now = new Date();
+  activityLog.unshift({msg:msg, time:now.toLocaleString('en-PH')});
+  if (activityLog.length > 50) activityLog.pop();
+  renderActivity();
+}
+
+function renderActivity() {
+  var el = document.getElementById('activityList');
+  if (!el) return;
+  if (!activityLog.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:.84rem;padding:1rem;text-align:center">No activity yet.</div>';
+    return;
+  }
+  var html = '';
+  activityLog.forEach(function(a) {
+    html += '<div class="activity-item"><div class="activity-icon">'+a.msg.slice(0,2)+'</div><div><div class="activity-text">'+a.msg.slice(2).trim()+'</div><div class="activity-time">'+a.time+'</div></div></div>';
+  });
+  el.innerHTML = html;
+}
+
+function clearActivity() {
+  activityLog = [];
+  renderActivity();
+  showToast('Activity log cleared','success');
+}
+
+// ── Toast ──
+function showToast(msg, type) {
+  var tc = document.getElementById('toastContainer');
+  var t = document.createElement('div');
+  t.className = 'toast '+(type||'success');
+  t.textContent = (type==='success'?'✓ ':type==='error'?'✗ ':type==='info'?'ℹ ':'')+msg;
+  tc.appendChild(t);
+  setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 3500);
+}
+
+// ── Export / Import / Reset ──
+function exportData() {
+  gatherFields();
+  data.certItems = certItems;
+  data.achievements = achItems;
+  data.activityLog = activityLog;
+  var blob = new Blob([JSON.stringify(data, null, 2)],{type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'jayson-portfolio-settings.json'; a.click();
+  URL.revokeObjectURL(url);
+  logActivity('📥 Settings exported to JSON');
+  showToast('Settings exported!','success');
+}
+
+function importData(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      data = JSON.parse(e.target.result);
+      if (data.screenshots) screenshots = data.screenshots;
+      if (data.certItems) certItems = data.certItems;
+      if (data.achievements) achItems = data.achievements;
+      if (data.activityLog) activityLog = data.activityLog;
+      currentAvail = data.availStatus || 'open';
+      populateFields();
+      renderAllScreenshots();
+      renderAchievements();
+      renderCerts();
+      renderActivity();
+      setAvail(currentAvail, null, true);
+      updateUrlStatuses();
+      logActivity('📤 Settings imported from JSON');
+      showToast('Settings imported!','success');
+    } catch(err) { showToast('Invalid JSON file','error'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetAll() {
+  if (!confirm('Reset ALL portfolio settings? This cannot be undone.\n\nNote: Screenshots embedded in the portfolio will NOT be affected.')) return;
+  localStorage.removeItem(DATA_KEY);
+  localStorage.removeItem('portfolio_data');
+  data = {}; screenshots = {}; achItems = []; certItems = []; activityLog = [];
+  populateFields();
+  renderAllScreenshots();
+  loadAchievements();
+  renderCerts();
+  renderActivity();
+  showToast('All settings cleared','success');
+}
+
+// ── Init ──
+loadData();
+logActivity('🟢 Admin panel opened');
+</script>
+</body>
+</html>
